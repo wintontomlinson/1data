@@ -88,3 +88,14 @@ The marketing site needs **none**. The legacy app's variables are documented in
 [`.env.example`](./.env.example); copy it to `legacy/.env` to run that app locally.
 
 `.env` and `.env.*` are gitignored. Never commit a populated env file.
+
+
+### Why `vercel.json` exists
+
+This project was originally created from the Vite app that now lives in `legacy/`, so Vercel's
+dashboard settings were auto-detected as **Bun + Vite** (the old repo root contained `bun.lockb`).
+Those settings are wrong now that the root is a Next.js app, and they caused preview builds to fail.
+
+`vercel.json` pins `framework`, `installCommand`, and `buildCommand`, which take precedence over the
+dashboard. Keep it, or clear the overrides in **Settings → Build & Development Settings** and delete
+the file — but don't do neither.
