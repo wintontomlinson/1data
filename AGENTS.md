@@ -1,34 +1,70 @@
 ## Project Summary
-Beam Server is a high-performance infrastructure platform offering ultra-fast hosting, secure cloud servers, global proxies, and automated deployment solutions. It features a premium "Deep Space" aesthetic with electric cyan and neon purple accents, leveraging modern web technologies for a smooth, immersive user experience.
 
-## Tech Stack
-- **Frontend**: React 18, TypeScript, Vite
-- **Styling**: Tailwind CSS, Framer Motion (animations), Lenis (smooth scroll), Shadcn UI
-- **3D Graphics**: Three.js, React Three Fiber, React Three Drei
-- **Backend/Auth**: Supabase
-- **Icons**: Lucide React
-- **Fonts**: Space Grotesk (headings), Instrument Sans (body)
+**1Data** is an enterprise cloud infrastructure product. This repository holds its marketing site:
+a static Next.js App Router app covering the landing page, pricing, docs overview, contact/demo
+request, and company pages.
+
+## Repository Layout
+
+- **Repo root** — the live 1Data marketing site (Next.js 14 App Router). This is what Vercel builds
+  and deploys to `1data.vercel.app`. Vercel's Root Directory setting must stay at the repo root.
+- **`legacy/`** — the previous "Beam Server" Vite + React SPA (Supabase auth, customer portal,
+  admin dashboards). Retained for reference and for porting the portal/admin surfaces. It is **not**
+  built or deployed. See `legacy/AGENTS.md` for its own conventions.
+
+Do not add Next.js routes or components inside `legacy/`, and do not import from `legacy/` in root
+app code. `legacy/` is excluded from the root `tsconfig.json`.
+
+## Tech Stack (root site)
+
+- **Framework**: Next.js 14 (App Router), React 18, TypeScript (strict)
+- **Styling**: Tailwind CSS 3 with a custom theme in `tailwind.config.ts`
+- **Fonts**: Inter (`--font-sans`) and JetBrains Mono (`--font-mono`) via `next/font/google`
+- **Hosting**: Vercel
+
+**Runtime dependencies are `next`, `react`, and `react-dom` only.** Do not add client-side
+libraries without a strong reason — icons are hand-rolled SVGs in `components/icons.tsx` and the
+`cn()` class joiner lives in `lib/utils.ts`.
 
 ## Architecture
-- `src/components`: UI components, layout sections, and specialized visuals (e.g., ThreeGlobe)
-- `src/pages`: Main application routes (Home, About, Pricing, etc.)
-- `src/lib`: Utility functions and shared logic
-- `src/integrations/supabase`: Supabase client and hooks
-- `src/visual-edits`: Specialized messenger for Orchids Visual Edits
 
-## User Preferences
-- **Theme**: Always use a dark "Deep Space" theme with glassmorphism and neon accents.
-- **Typography**: Space Grotesk for headings, Instrument Sans for body text.
-- **Motion**: Use staggered reveal animations (animation-delay) and smooth scrolling (Lenis).
-- **Performance**: Prioritize lazy loading for routes and optimized asset delivery.
+- `app/` — routes, root layout, `globals.css`, `robots.ts`, `sitemap.ts`
+- `components/ui/` — design-system primitives: `Button`, `Card`, `Section`, `Container`, `FormField`
+- `components/home/`, `components/pricing/`, `components/docs/`, `components/contact/` — page sections
+- `components/` (top level) — shared: `Navbar`, `Footer`, `Logo`, `PricingCard`, `Testimonial`, `Faq`
+- `lib/site.ts` — site config, nav, shared CTA hrefs
+- `lib/content.ts` — all marketing copy (features, plans, FAQs, testimonials, metrics)
+- `lib/docs.ts` — docs sections as structured blocks
 
-## Project Guidelines
-- **No Comments**: Do not add comments to code unless explicitly requested.
-- **Consistency**: Mimic the existing "Beam Server Design System" for all new components.
-- **Visual Edits**: Maintain compatibility with the `orchids-visual-edits` loader and messenger.
-- **Environment**: Use relative URLs for client-side API calls to ensure compatibility with the web preview iframe.
+## Conventions
 
-## Common Patterns
-- **Page Transitions**: Wrap page content in the `PageTransition` component.
-- **Interactive Elements**: Use `hover-smooth-scale`, `card-smooth`, and `btn-smooth` for micro-interactions.
-- **Staggered Reveals**: Apply the `stagger-animation` class to containers for sequential entry animations.
+- **Content lives in `lib/`, not in components.** Change copy by editing `lib/content.ts`,
+  `lib/site.ts`, or `lib/docs.ts`.
+- **Server Components by default.** Add `'use client'` only where interactivity requires it
+  (currently: `Navbar`, `BillingToggle`, `PricingPlans`, `DocsExplorer`, `ContactForm`, `SignupForm`).
+- **Keep every route statically prerenderable.** Avoid `useSearchParams`, dynamic functions, and
+  request-time data. Read `window.location` in an effect if you need query params.
+- **No comments in code** unless the reasoning is non-obvious; explain *why*, never *what*.
+- **Semantic HTML + accessibility are non-negotiable**: real landmarks, labelled form controls with
+  `aria-invalid`/`aria-describedby`, and the shared `:focus-visible` treatment from `globals.css`.
+- **Design system**: single `brand` accent, `ink`/`line`/`surface` neutrals, `Section` + `Container`
+  for layout rhythm. Don't introduce one-off colors or spacing scales.
+
+## Security
+
+- `next.config.js` sets CSP, HSTS, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Permissions-Policy`, and COOP on all routes. Adding a third-party script means updating the CSP.
+- **Never commit secrets.** `.env` and `.env.*` are gitignored; document new variables in
+  `.env.example` instead.
+
+## Verification
+
+Before opening a PR, all three must pass:
+
+```
+npm run typecheck
+npm run lint
+npm run build
+```
+
+The build must report every route as `○ (Static)`.
