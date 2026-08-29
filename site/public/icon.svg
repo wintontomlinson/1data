@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="1Data">
+  <rect width="64" height="64" rx="14" fill="#2247d6"/>
+  <path d="M18.6 41.5V26.9l-4.1 2.4v-5l4.6-2.8h5v20h-5.5Z" fill="#ffffff"/>
+  <path d="M31.4 21.5h7.4c6.4 0 10.6 3.9 10.6 10s-4.2 10-10.6 10h-7.4v-20Zm5.5 15.2h1.7c3.2 0 5.2-1.9 5.2-5.2s-2-5.2-5.2-5.2h-1.7v10.4Z" fill="#ffffff"/>
+</svg>
