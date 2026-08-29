@@ -1,73 +1,90 @@
-# Welcome to your Lovable project
+# 1Data — Enterprise Cloud Infrastructure
 
-## Project info
+Marketing site built with **Next.js 14 (App Router)**, **TypeScript**, and **Tailwind CSS**,
+deployed on **Vercel** at [1data.vercel.app](https://1data.vercel.app).
 
-**URL**: https://lovable.dev/projects/659b532e-da05-491a-95e4-027b09fc01da
+This app lives at the **repository root**, which is what Vercel builds. The previous "Beam Server"
+Vite SPA (Supabase auth, customer portal, admin dashboards) is preserved under
+[`legacy/`](./legacy) for reference — it is not built or deployed.
 
-## How can I edit this code?
+## Getting started
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/659b532e-da05-491a-95e4-027b09fc01da) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-**Edit a file directly in GitHub**
+Other scripts:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build      # production build
+npm run start      # serve the production build
+npm run typecheck  # tsc --noEmit
+npm run lint       # next lint
+```
 
-**Use GitHub Codespaces**
+## Routes
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| Route      | File                    | Notes                                                     |
+| ---------- | ----------------------- | --------------------------------------------------------- |
+| `/`        | `app/page.tsx`          | Hero, value prop, features, how it works, metrics, testimonials, pricing preview, FAQ, final CTA |
+| `/pricing` | `app/pricing/page.tsx`  | Three tiers, monthly/yearly toggle, comparison table, billing FAQ |
+| `/docs`    | `app/docs/page.tsx`     | Section list + preview pane, deep-linkable (`/docs#security`) |
+| `/contact` | `app/contact/page.tsx`  | Validated demo request form with confirmation state       |
+| `/company` | `app/company/page.tsx`  | About, principles, changelog, careers (target of the `Company` nav link) |
+| 404        | `app/not-found.tsx`     | Branded not-found page                                    |
 
-## What technologies are used for this project?
+`app/robots.ts` and `app/sitemap.ts` generate `/robots.txt` and `/sitemap.xml`.
 
-This project is built with:
+## Structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```
+app/            routes, layout, global CSS, robots + sitemap
+components/     ui/ primitives (Button, Card, Section, Container, FormField)
+                home/, pricing/, docs/, contact/ page sections
+                shared: Navbar, Footer, Logo, PricingCard, Testimonial, Faq, LogoCloud
+lib/            site config, marketing copy, docs content, cn() helper
+public/         hero illustration, OG/Twitter cards, icons
+legacy/         previous Vite SPA — not built, not deployed
+```
 
-## How can I deploy this project?
+All copy lives in `lib/site.ts`, `lib/content.ts`, and `lib/docs.ts` — edit those to change the
+site without touching components.
 
-Simply open [Lovable](https://lovable.dev/projects/659b532e-da05-491a-95e4-027b09fc01da) and click on Share -> Publish.
+## Configuration
 
-## Can I connect a custom domain to my Lovable project?
+- **Domain / SEO** — set `siteConfig.url` in `lib/site.ts`. It drives `metadataBase`, canonicals,
+  `robots.txt`, and `sitemap.xml`.
+- **Accent colour** — the `brand` palette in `tailwind.config.ts` is the single accent.
+- **Security headers** — `next.config.js` sets CSP, HSTS, `Referrer-Policy`,
+  `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, and COOP on all routes.
+  `'unsafe-eval'` is only added in development (React Refresh needs it).
 
-Yes, you can!
+## Notes / intentional stubs
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- The contact form and the inline email capture validate on the client and then show a confirmation
+  state. There is no backend — replace the `handleSubmit` bodies in
+  `components/contact/ContactForm.tsx` and `components/SignupForm.tsx` with a server action or API
+  route.
+- The monthly/yearly toggle is presentation only; no billing provider is wired up.
+- Customer logos and testimonials are realistic placeholders.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+## Dependencies
+
+Runtime dependencies are `next`, `react`, and `react-dom` only. Icons are hand-rolled SVGs in
+`components/icons.tsx`, and `cn()` in `lib/utils.ts` replaces `clsx`, so there is no third-party JS
+in the client bundle.
+
+
+## Deployment
+
+Vercel auto-detects Next.js at the repository root — no `vercel.json` needed. Keep the project's
+**Root Directory** setting empty (the repo root); pointing it at a subdirectory will build the wrong
+app.
+
+## Environment variables
+
+The marketing site needs **none**. The legacy app's variables are documented in
+[`.env.example`](./.env.example); copy it to `legacy/.env` to run that app locally.
+
+`.env` and `.env.*` are gitignored. Never commit a populated env file.
